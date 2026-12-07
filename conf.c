@@ -9,7 +9,6 @@ void print_info(void) {
         "информацию\n\t[-o] (output ) указывает имя выходного файла. по умолчанию: a.out\n\t[-f] (file) обязательно: "
         "устанавливает исходный файл для компиляции\n\t[-r] (read) вместо компиляции указанной программы выводит "
         "команды для компиляции с помощью clang\n");
-    return;
 }
 // функция получения полной команды
 char *getcommand(char *soursename, char *filename) {
@@ -18,7 +17,7 @@ char *getcommand(char *soursename, char *filename) {
         perror("fopen error");
         return NULL;
     }
-    char *command = malloc(512);
+    char *command = malloc(512); // буфер под команду
     if (!command) {
         perror("malloc error");
         fclose(save);
@@ -29,7 +28,7 @@ char *getcommand(char *soursename, char *filename) {
     while ((ch = fgetc(save)) != EOF) {
         count++;
     }
-    if (count > 400) {
+    if (count > 400) { // максимальный размер аргументов
         printf("слишком много параметров\n");
         fclose(save);
 
