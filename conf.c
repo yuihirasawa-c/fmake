@@ -28,7 +28,7 @@ char *getcommand(char *soursename, char *filename) {
     while ((ch = fgetc(save)) != EOF) {
         count++;
     }
-    if (count > 400) { // максимальный размер аргументов
+    if (count > 128) { // максимальный размер аргументов
         printf("слишком много параметров\n");
         fclose(save);
 
