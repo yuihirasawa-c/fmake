@@ -1,1 +1,4 @@
-touch .gitignore
+name
+a.out
+install.c
+fmake
