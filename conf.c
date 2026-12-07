@@ -4,10 +4,43 @@
 #include <unistd.h>
 
 void print_info(void) {
-    printf("fmake -- простая программа-аналог makefile.\nдоступные команды:\n\t[-h] (help) отображает "
-           "информацию\n\t[-o] (output) указывает имя выходного файла. по умолчанию: a.out\n\t[-f] (file) обязательно: "
-           "устанавливает исходный файл для компиляции\n");
+    printf(
+        "fmake -- простая программа-аналог makefile.\nдоступные команды:\n\t[-h] (help) отображает "
+        "информацию\n\t[-o] (output ) указывает имя выходного файла. по умолчанию: a.out\n\t[-f] (file) обязательно: "
+        "устанавливает исходный файл для компиляции\n");
     return;
+}
+
+char *getcommand(char *soursename, char *filename) {
+    FILE *save = fopen("/etc/fmake.conf", "r");
+    if (!save) {
+        perror("fopen error");
+        return NULL;
+    }
+    char *command = malloc(512);
+    if (!command) {
+        perror("malloc error");
+        fclose(save);
+        return NULL;
+    }
+    int ch = 0;
+    int count = 0;
+    while ((ch = fgetc(save)) != EOF) {
+        count++;
+    }
+    if (count > 400) {
+        printf("слишком много параметров\n");
+        fclose(save);
+
+        return NULL;
+    }
+    char icommand[128];
+    rewind(save);
+    fgets(icommand, 128, save);
+    snprintf(command, 512, "clang %s -o %s %s", soursename, filename, icommand);
+    fclose(save);
+    command[strcspn(command, "\r\n")] = '\0';
+    return command;
 }
 
 int main(int argc, char *argv[]) {
@@ -20,9 +53,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     int opt = 0;
+    int read = 0;
     char *filename = "a.out";
     char *soursename = "main.c";
-    while ((opt = getopt(argc, argv, "f:o:h")) != -1) {
+    while ((opt = getopt(argc, argv, "f:o:hr")) != -1) {
         switch (opt) {
         case 'o':
             filename = optarg;
@@ -33,34 +67,21 @@ int main(int argc, char *argv[]) {
         case 'f':
             soursename = optarg;
             break;
+        case 'r':
+            read = 1;
+            break;
         default:
-            printf("неизвестный флаг %c\n", opt);
             return 1;
         }
     }
-    FILE *save = fopen("/etc/fmake.conf", "r");
-    if (!save) {
-        perror("fopen save");
+    char *finalcomand = getcommand(soursename, filename);
+    if (!finalcomand) {
         return 1;
     }
-    char finalcomand[512];
-    int ch = 0;
-    int size = 0;
-    while ((ch = fgetc(save)) != EOF) {
-        size++;
-    }
-    if (size > 512) {
-        printf("файл сохранения слишком боьлшой\n");
-        fclose(save);
-        return 1;
-    }
-    rewind(save);
-    char comand[512];
-    fgets(comand, 512, save);
-    comand[strcspn(comand, "\r\n")] = '\0';
-    snprintf(finalcomand, 512, "clang %s %s -o %s", soursename, comand, filename);
     printf("%s\n", finalcomand);
-    system(finalcomand);
-    fclose(save);
+    if (!read) {
+        system(finalcomand);
+    }
+    free(finalcomand);
     return 0;
 }
