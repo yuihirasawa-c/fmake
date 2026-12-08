@@ -1,0 +1,8 @@
+---
+Checks: '-*,clang-analyzer-unix.Malloc,clang-analyzer-unix.MallocSizeof,clang-analyzer-cplusplus.NewDelete,clang-analyzer-cplusplus.NewDeleteLeaks,clang-analyzer-cplusplus.InnerPointer,cppcoreguidelines-owning-memory,clang-analyzer-unix.Stream,clang-analyzer-unix.StdCLibraryFunctions,clang-analyzer-security.insecureAPI.bcopy,clang-analyzer-security.insecureAPI.strcpy,clang-analyzer-alpha.security.ArrayBound,clang-analyzer-alpha.security.ArrayBoundV2,clang-analyzer-alpha.security.ReturnPtrRange,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic,bugprone-not-null-terminated-result,bugprone-string-constructor,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,clang-analyzer-core.DivideZero,clang-analyzer-alpha.core.PointerArithm,clang-analyzer-core.NullDereference,clang-analyzer-core.UndefinedOrUndefined,clang-analyzer-core.uninitialized.ArraySubscript,clang-analyzer-core.uninitialized.Assign,clang-analyzer-core.uninitialized.Branch,bugprone-use-after-move,bugprone-dangling-handle'
+
+HeaderFilterRegex: '^(src|include)/.*'
+
+CheckOptions:
+  bugprone-narrowing-conversions.WarnOnIntegerToFloatingPointNarrowingConversion: 'true'
+...
