@@ -8,7 +8,7 @@ fmake -- наипростейшая программа-аналог makefile, т
 mkdir -p fmake
 cd fmake
 git clone https://gitflic.ru/project/xtmic/fmake.git
-clang conf.c -o fmake
+clang conf.c -o fmake -O2 -Wall -Wextra -std=gnu23
 sudo ./install.sh -i
 ```
 

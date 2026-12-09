@@ -4,11 +4,10 @@
 #include <unistd.h>
 // флаг -h
 void print_info(void) {
-    printf(
-        "fmake -- простая программа-аналог makefile.\nдоступные команды:\n\t[-h] (help) отображает "
-        "информацию\n\t[-o] (output ) указывает имя выходного файла. по умолчанию: a.out\n\t[-f] (file) обязательно: "
-        "устанавливает исходный файл для компиляции\n\t[-r] (read) вместо компиляции указанной программы выводит "
-        "команды для компиляции с помощью clang\n");
+    printf("fmake -- простая программа-аналог makefile.\nдоступные команды:\n\t[-h] (help) отображает "
+           "информацию\n\t[-o] (output ) указывает имя выходного файла. по умолчанию: a.out\n\t[-r] (read) вместо "
+           "компиляции указанной программы выводит "
+           "команды для компиляции с помощью clang\n");
 }
 // функция получения полной команды
 char *getcommand(char *soursename, char *filename) {
@@ -55,9 +54,8 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     int opt = 0;
-    int read = 0;                // булево, хранит использовался ли флаг рид
-    char *filename = "a.out";    // изначальное название выходного файла
-    char *soursename = "main.c"; // изначальное название входного файла
+    int read = 0;             // булево, хранит использовался ли флаг рид
+    char *filename = "a.out"; // изначальное название выходного файла
     while ((opt = getopt(argc, argv, "f:o:hr")) != -1) {
         switch (opt) {
         case 'o':
@@ -66,9 +64,6 @@ int main(int argc, char *argv[]) {
         case 'h':
             print_info();
             return 0;
-        case 'f':
-            soursename = optarg;
-            break;
         case 'r':
             read = 1;
             break;
@@ -76,7 +71,7 @@ int main(int argc, char *argv[]) {
             return 1;
         }
     }
-    char *finalcomand = getcommand(soursename, filename); // получения команды
+    char *finalcomand = getcommand(argv[optind], filename); // получения команды
     if (!finalcomand) {
         return 1;
     }
