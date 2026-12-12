@@ -54,41 +54,61 @@ int main(int argc, char *argv[]) {
         printf("clang не устнаовлен!\n");
         return 1;
     }
-    opterr = 0;
-    int opt = 0;
     int read = 0;                  // булево, хранит использовался ли флаг рид
     char *filename = "a.out";      // изначальное название выходного файла
     char unknow_buffer[1024] = ""; // буфер для дополнительных флагов
-    while ((opt = getopt(argc, argv, "o:vhr")) != -1) {
-        switch (opt) {
-        case 'o':
-            filename = optarg;
-            break;
-        case 'v':
-        case 'h':
-            print_info();
-            return 0;
-        case 'r':
-            read = 1;
-            break;
-        case '?':
-            strncat(unknow_buffer, argv[optind - 1], sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
-            strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
-            if (optind < argc && argv[optind][0] != '-') {
-                strncat(unknow_buffer, argv[optind], sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
-                strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
-                optind++;
+    int cur_index = 1;
+    int loptind = 1;
+    while (cur_index < argc) {
+        if (argv[cur_index][0] == '-') {
+            if (strlen(argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1) == 1) {
+                switch (argv[cur_index][1] == '-' ? argv[cur_index][2] : argv[cur_index][1]) {
+                case 'o':
+                    if (argc - cur_index != 1) {
+                        filename = argv[cur_index + 1];
+                    }
+                    else {
+                        printf("не указано название выходного файла!\n");
+                        exit(1);
+                    }
+                    break;
+                case 'h':
+                case 'v':
+                    print_info();
+                    exit(0);
+                case 'r':
+                    read = 1;
+                    break;
+                default:
+                    strncat(unknow_buffer, "-", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                    strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
+                            sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                    strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                    break;
+                }
             }
-            break;
-        default:
-            return 1;
+            else {
+                strncat(unknow_buffer, "-", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
+                        sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                if (argc - cur_index >= 2 && argv[cur_index + 1][0] == '-') {
+                    strncat(unknow_buffer, argv[cur_index + 1], sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                    cur_index++;
+                }
+            }
+            cur_index++;
         }
+        else {
+            loptind = cur_index;
+        }
+        cur_index++;
     }
-    if (optind >= argc) {
+    if (loptind >= argc) {
         printf("не указан исходный код!");
         return 1;
     }
-    char *finalcomand = getcommand(argv[optind], filename); // получения команды
+    char *finalcomand = getcommand(argv[loptind], filename); // получения команды
     if (!finalcomand) {
         return 1;
     }
