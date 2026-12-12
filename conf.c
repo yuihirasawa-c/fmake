@@ -1,6 +1,5 @@
 // https://github.com/yuihirasawa-c/fmake.git
 // https://gitflic.ru/project/xtmic/fmake.git
-#include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,10 +29,10 @@ char *getcommand(char *soursename, char *filename) {
     while ((ch = fgetc(save)) != EOF) {
         count++;
     }
-    if (count > 512) { // максимальный размер аргументов
+    if (count > 511) { // максимальный размер аргументов
         printf("слишком много параметров\n");
+        free(command);
         fclose(save);
-
         return NULL;
     }
     // промежуточная команда: хранит флаги келанг без названия входного и выходного файла
@@ -52,7 +51,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     // проверка установленного келанг
-    if (system("bash -c 'clang -v 2> /dev/null'") == 1) {
+    if (system("bash -c 'clang -v 2> /dev/null'") != 0) {
         printf("clang не устнаовлен!\n");
         return 1;
     }
@@ -80,6 +79,7 @@ int main(int argc, char *argv[]) {
                         printf("не указано название выходного файла!\n");
                         exit(1);
                     }
+                    cur_index++;
                     break;
                 case 'h':
                 case 'v':
@@ -131,7 +131,7 @@ int main(int argc, char *argv[]) {
     if (!finalcomand) {
         return 1;
     }
-    strncat(finalcomand, unknow_buffer, 2048);
+    strncat(finalcomand, unknow_buffer, 2048 - strlen(finalcomand) - 1);
     printf("%s\n", finalcomand);
     if (!read) { // если включен флаг рид, то пропускается
         system(finalcomand);
