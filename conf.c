@@ -85,6 +85,10 @@ int main(int argc, char *argv[]) {
                     strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
                             sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
                     strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                    if (argc - cur_index >= 2 && argv[cur_index + 1][0] != '-') {
+                        strncat(unknow_buffer, argv[cur_index + 1], sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
+                        cur_index++;
+                    }
                     break;
                 }
             }
