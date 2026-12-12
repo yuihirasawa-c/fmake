@@ -59,16 +59,22 @@ int main(int argc, char *argv[]) {
     char unknow_buffer[1024] = ""; // буфер для дополнительных флагов
     int cur_index = 1;
     int loptind = 1;
-    int izm = 0;
+    int izm = 0; // первое слово, не имеющее флага попадает в оптинд
     while (cur_index < argc) {
-        if (argv[cur_index][0] == '-') {
+        if (argv[cur_index][0] == '-') { // встретился флаг
+            // проверяем короткий или длинный, читаем второй символ флага, если он не равен '-', то это ллвм
+            // стиль или короткий флаг, иначе это гну флаг
             if (strlen(argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1) == 1) {
+                // КОРОТКИЙ ФЛАГ
+
+                // ЧИТАЕМ НУЖНЫЙ НАМ СИМВОЛ В ЗАВИСИМОСТИ ОТ СТИЛЯ ФЛАГА
                 switch (argv[cur_index][1] == '-' ? argv[cur_index][2] : argv[cur_index][1]) {
                 case 'o':
                     if (argc - cur_index != 1) {
                         filename = argv[cur_index + 1];
                     }
                     else {
+                        // ЗАЩИТА ОТ ЧТЕНИЯ НЕИНИЦИЛИЗИРОВАННОЙ ПАМЯТИ
                         printf("не указано название выходного файла!\n");
                         exit(1);
                     }
@@ -80,6 +86,7 @@ int main(int argc, char *argv[]) {
                 case 'r':
                     read = 1;
                     break;
+                // НЕИЗВЕСТНЫЙ ФЛАГ: ПОМЕЩАЕМ В БУФЕР И СОХРАНЯЕМ ЕГО ФЛАГ, ЕСЛИ ЕСТЬ
                 default:
                     strncat(unknow_buffer, "-", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
                     strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
@@ -92,7 +99,9 @@ int main(int argc, char *argv[]) {
                     break;
                 }
             }
+            // ДЛИННЫЙ ФЛАГ
             else {
+                // НЕИЗВЕСТНЫЙ ФЛАГ: ПОМЕЩАЕМ В БУФЕР И СОХРАНЯЕМ ЕГО ФЛАГ, ЕСЛИ ЕСТЬ
                 strncat(unknow_buffer, "-", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
                 strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
                         sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
@@ -102,15 +111,17 @@ int main(int argc, char *argv[]) {
                     cur_index++;
                 }
             }
-        }
+        } // ЭТО НЕ ФЛАГ И НЕ АРГУМЕНТ, ПОПАДАЕТ В ОПТИНД КАК ИМЯ ФАЙЛА
         else {
-            if (!izm)
+            if (!izm) {
                 loptind = cur_index;
-            izm = 1;
+                izm = 1;
+            }
         }
         cur_index++;
     }
-    if (loptind >= argc) {
+    // оптинд ниразу использовался
+    if (!izm) {
         printf("не указан исходный код!");
         return 1;
     }
@@ -118,7 +129,6 @@ int main(int argc, char *argv[]) {
     if (!finalcomand) {
         return 1;
     }
-    strncat(finalcomand, " ", 2048);
     strncat(finalcomand, unknow_buffer, 2048);
     printf("%s\n", finalcomand);
     if (!read) { // если включен флаг рид, то пропускается
