@@ -1,3 +1,5 @@
+// https://github.com/yuihirasawa-c/fmake.git
+// https://gitflic.ru/project/xtmic/fmake.git
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
