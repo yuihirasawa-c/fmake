@@ -6,7 +6,7 @@
 // флаг -h
 void print_info(void) {
     printf("fmake -- простая программа-аналог makefile.\nдоступные команды:\n\t[-h && -v] (help) отображает "
-           "информацию\n\t[-o] (output ) указывает имя выходного файла. по умолчанию: a.out\n\t[-r] (read) вместо "
+           "информацию\n\t[-o] (output) указывает имя выходного файла. по умолчанию: a.out\n\t[-r] (read) вместо "
            "компиляции указанной программы выводит "
            "команды для компиляции с помощью clang\n");
 }
@@ -59,6 +59,7 @@ int main(int argc, char *argv[]) {
     char unknow_buffer[1024] = ""; // буфер для дополнительных флагов
     int cur_index = 1;
     int loptind = 1;
+    int izm = 0;
     while (cur_index < argc) {
         if (argv[cur_index][0] == '-') {
             if (strlen(argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1) == 1) {
@@ -92,15 +93,16 @@ int main(int argc, char *argv[]) {
                 strncat(unknow_buffer, argv[cur_index][1] == '-' ? argv[cur_index] + 2 : argv[cur_index] + 1,
                         sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
                 strncat(unknow_buffer, " ", sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
-                if (argc - cur_index >= 2 && argv[cur_index + 1][0] == '-') {
+                if (argc - cur_index >= 2 && argv[cur_index + 1][0] != '-') {
                     strncat(unknow_buffer, argv[cur_index + 1], sizeof(unknow_buffer) - strlen(unknow_buffer) - 1);
                     cur_index++;
                 }
             }
-            cur_index++;
         }
         else {
-            loptind = cur_index;
+            if (!izm)
+                loptind = cur_index;
+            izm = 1;
         }
         cur_index++;
     }
