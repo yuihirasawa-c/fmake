@@ -95,3 +95,36 @@ clang conf.c -o fmake.ll -O2 -std=gnu23 -Wall -Wextra  -S
 ```
 
 Новое обновление также было проверено с помощью clang-tidy и valgrind, ошибок нет.
+
+# Обновление 13.12.26
+
+теперь так же можно создавать несколько конфигов под различные задачи и выбирать нужный флагом -c. Пример:
+
+```
+fmake conf.c -o fmake -c 1
+```
+
+тогда с моим конфигом
+
+```
+-O2 -std=gnu23 -Wall -Wextra
+$(pkg-config --cflags gtk4) $(pkg-config --libs gtk4) -O2
+```
+
+это будет интерпритировано как
+
+```
+clang conf.c -o fmake $(pkg-config --cflags gtk4) $(pkg-config --libs gtk4) -O2
+```
+
+если не использоваться флаг (или установить значение в 0), то будет использован первый конфиг. команда:
+
+```
+fmake conf.c -o fmake
+```
+
+сконвертируется в
+
+```
+clang conf.c -o fmake -O2 -std=gnu23 -Wall -Wextra
+```
