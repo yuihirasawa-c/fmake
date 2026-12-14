@@ -24,17 +24,6 @@ char *getcommand(char *soursename, char *filename, int config) {
         fclose(save);
         return NULL;
     }
-    int ch = 0;
-    int count = 0;
-    while ((ch = fgetc(save)) != EOF) {
-        count++;
-    }
-    if (count > 511) { // максимальный размер аргументов
-        printf("слишком много параметров\n");
-        free(command);
-        fclose(save);
-        return NULL;
-    }
     // промежуточная команда: хранит флаги келанг без названия входного и выходного файла
     char icommand[512];
     rewind(save);
